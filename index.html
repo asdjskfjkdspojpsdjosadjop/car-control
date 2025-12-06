@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audi A6 Remote</title>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #ececec;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 40px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    header {
+      padding: 18px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header .side {
+      width: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header .center {
+      font-weight: 700;
+      font-size: 20px;
+      text-align: center;
+      flex: 1;
+    }
+
+    header i {
+      font-size: 18px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px 16px;
+      background: #f6f6f6;
+    }
+
+    .car-wrapper {
+      margin-top: 4px;
+      padding: 8px 8px 0;
+      text-align: center;
+    }
+
+    .car-wrapper img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .pill {
+      margin: 14px auto;
+      width: 80px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d3d3d3;
+    }
+
+    /* MAIN ACTION BUTTONS */
+
+    .primary-actions {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .action-btn {
+      border-radius: 18px;
+      border: none;
+      padding: 10px 6px 8px;
+      background: #f2eafe;
+      color: #6a2fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease, color 0.15s ease;
+      font-size: 13px;
+    }
+
+    .action-btn i {
+      font-size: 22px;
+    }
+
+    .action-btn span {
+      font-weight: 600;
+    }
+
+    .action-btn.active {
+      background: #6a2fff;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(106, 47, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* DOORS */
+
+    .doors-section {
+      margin-top: 10px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doors-header {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .doors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .door-btn {
+      border-radius: 16px;
+      border: none;
+      padding: 8px 6px;
+      background: #f4f4f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s ease, color 0.15s ease,
+        box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .door-btn i {
+      font-size: 18px;
+    }
+
+    .door-btn.active {
+      background: #6a2fff;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(106, 47, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .door-btn:active {
+      transform: scale(0.96);
+    }
+
+    footer {
+      padding: 6px 0 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+    }
+
+    /* TOAST */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(120%);
+      background: #222;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast i {
+      font-size: 16px;
+      color: #4ade80;
+    }
+
+    .toast.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="side">
+        <i class="fa-solid fa-chevron-left"></i>
+      </div>
+      <div class="center">Audi A6</div>
+      <div class="side" style="justify-content: flex-end">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </header>
+
+    <main>
+      <div class="car-wrapper">
+        <img
+          src="https://cdn-attachments.timesofmalta.com/motoring_09_temp-1443355554-5607dba2-620x348.jpg"
+          alt="Audi A6"
+        />
+      </div>
+
+      <div class="pill"></div>
+
+      <!-- MAIN ACTIONS -->
+      <section class="primary-actions">
+        <button class="action-btn active" id="lockBtn" data-action="lock">
+          <i class="fa-solid fa-lock"></i>
+          <span>Lock</span>
+        </button>
+
+        <button class="action-btn" id="unlockBtn" data-action="unlock">
+          <i class="fa-solid fa-lock-open"></i>
+          <span>Unlock</span>
+        </button>
+
+        <button class="action-btn" id="lightBtn" data-action="lights">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Lights</span>
+        </button>
+
+        <button class="action-btn" id="trunkBtn" data-action="trunk">
+          <i class="fa-solid fa-car-rear"></i>
+          <span>Trunk</span>
+        </button>
+
+        <button class="action-btn" id="engineBtn" data-action="engine">
+          <i class="fa-solid fa-power-off"></i>
+          <span>Engine</span>
+        </button>
+      </section>
+
+      <!-- DOORS -->
+      <section class="doors-section">
+        <div class="doors-header">Doors</div>
+        <div class="doors-grid">
+          <button
+            class="door-btn"
+            data-door="frontLeft"
+            data-label="Front left door"
+          >
+            <i class="fa-solid fa-door-closed"></i>
+            <span>Front left</span>
+          </button>
+
+          <button
+            class="door-btn"
+            data-door="frontRight"
+            data-label="Front right door"
+          >
+            <i class="fa-solid fa-door-closed"></i>
+            <span>Front right</span>
+          </button>
+
+          <button
+            class="door-btn"
+            data-door="rearLeft"
+            data-label="Rear left door"
+          >
+            <i class="fa-solid fa-door-closed"></i>
+            <span>Rear left</span>
+          </button>
+
+          <button
+            class="door-btn"
+            data-door="rearRight"
+            data-label="Rear right door"
+          >
+            <i class="fa-solid fa-door-closed"></i>
+            <span>Rear right</span>
+          </button>
+        </div>
+      </section>
+
+      <footer>Demo UI · Audi A6 Remote</footer>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-check"></i>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    const state = {
+      locked: true,
+      lights: false,
+      trunk: false,
+      engineOn: false,
+      doors: {
+        frontLeft: false,
+        frontRight: false,
+        rearLeft: false,
+        rearRight: false,
+      },
+    };
+
+    const lockBtn = document.getElementById("lockBtn");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lightBtn = document.getElementById("lightBtn");
+    const trunkBtn = document.getElementById("trunkBtn");
+    const engineBtn = document.getElementById("engineBtn");
+
+    function updateMainButtons() {
+      lockBtn.classList.toggle("active", state.locked);
+      unlockBtn.classList.toggle("active", !state.locked);
+      lightBtn.classList.toggle("active", state.lights);
+      trunkBtn.classList.toggle("active", state.trunk);
+      engineBtn.classList.toggle("active", state.engineOn);
+    }
+
+    // Toast logic
+    const toast = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+    let toastTimeout;
+
+    function showToast(message) {
+      toastMessage.textContent = message;
+      clearTimeout(toastTimeout);
+      toast.classList.add("visible");
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 1600);
+    }
+
+    // Main actions
+    lockBtn.addEventListener("click", () => {
+      state.locked = true;
+      updateMainButtons();
+      showToast("Car locked successfully");
+    });
+
+    unlockBtn.addEventListener("click", () => {
+      state.locked = false;
+      updateMainButtons();
+      showToast("Car unlocked successfully");
+    });
+
+    lightBtn.addEventListener("click", () => {
+      state.lights = !state.lights;
+      updateMainButtons();
+      showToast(
+        state.lights
+          ? "Lights turned on successfully"
+          : "Lights turned off successfully"
+      );
+    });
+
+    trunkBtn.addEventListener("click", () => {
+      state.trunk = !state.trunk;
+      updateMainButtons();
+      showToast(
+        state.trunk
+          ? "Trunk opened successfully"
+          : "Trunk closed successfully"
+      );
+    });
+
+    engineBtn.addEventListener("click", () => {
+      state.engineOn = !state.engineOn;
+      updateMainButtons();
+      showToast(
+        state.engineOn
+          ? "Engine started successfully"
+          : "Engine stopped successfully"
+      );
+    });
+
+    // Doors
+    document.querySelectorAll(".door-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const doorKey = btn.dataset.door;
+        const label = btn.dataset.label || "Door";
+        state.doors[doorKey] = !state.doors[doorKey];
+
+        btn.classList.toggle("active", state.doors[doorKey]);
+
+        const icon = btn.querySelector("i");
+        const opened = state.doors[doorKey];
+        icon.classList.toggle("fa-door-open", opened);
+        icon.classList.toggle("fa-door-closed", !opened);
+
+        showToast(
+          opened
+            ? `${label} opened successfully`
+            : `${label} closed successfully`
+        );
+      });
+    });
+
+    // Initial sync
+    updateMainButtons();
+  </script>
+</body>
+</html>
